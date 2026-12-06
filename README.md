@@ -72,14 +72,14 @@ flowchart LR
     R -->|maps| M
     R --> DB[(SQLite)]
     S -. throws .-> E[Exceptions]
-    E -.-> H[ExceptionHandler -> HTTP error]
-    H -.-> C
+    E -.-> H[EquipmentExceptionHandler]
+    H -.->|HTTP error response| Client
 ```
 
 ### Why constructor injection
 
 - Dependencies are explicit and mandatory: a class cannot be built half-configured.
-- Fields can be `final`, so the objects are immutable after construction.
+- Dependency fields can be `final`, which prevents them from being reassigned after construction (this does not make the object itself immutable).
 - Unit tests build the class directly with mocks or a fixed `Clock`, with no Spring context and no reflection.
 
 ### Why separate HTTP, business operations and persistence
@@ -90,7 +90,7 @@ flowchart LR
 
 ### Why package-by-layer here
 
-The project has a single feature (equipment) and is educational, so the layer packages map directly onto the concepts being learned and are quick to navigate. The trade-off is that a feature's classes are spread across packages. If more features are added, package-by-feature (as in the previous layout) would scale better and should be reconsidered.
+The project has a single feature (equipment) and is educational, so the layer packages map directly onto the concepts being learned and are quick to navigate. The trade-off is that a feature's classes are spread across packages. As the number of business features grows, package-by-feature (as in the previous layout) may become easier to navigate and should be reconsidered.
 
 ### Where a design pattern could help later
 
