@@ -1,4 +1,4 @@
-package com.equipit;
+package com.equipit.config;
 
 import java.time.Clock;
 import org.springframework.context.annotation.Bean;

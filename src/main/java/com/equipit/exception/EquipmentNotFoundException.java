@@ -1,4 +1,4 @@
-package com.equipit.equipment;
+package com.equipit.exception;
 
 public class EquipmentNotFoundException extends RuntimeException {
     public EquipmentNotFoundException(Long id) {

@@ -1,4 +1,7 @@
-package com.equipit.equipment;
+package com.equipit.exception;
+
+import com.equipit.controller.EquipmentController;
+import com.equipit.service.EquipmentService;
 
 import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.ArgumentMatchers.anyString;

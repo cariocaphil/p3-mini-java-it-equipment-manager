@@ -1,4 +1,4 @@
-package com.equipit.equipment;
+package com.equipit.dto;
 
 import jakarta.validation.constraints.NotBlank;
 

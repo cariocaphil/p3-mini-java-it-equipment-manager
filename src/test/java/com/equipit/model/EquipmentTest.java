@@ -1,4 +1,6 @@
-package com.equipit.equipment;
+package com.equipit.model;
+
+import com.equipit.exception.EquipmentStateException;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
