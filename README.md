@@ -38,7 +38,7 @@ The backend is organized around the equipment domain: entity and repository, ser
 
 - **Borrow** (`PUT /api/equipment/{id}/borrow`): only available equipment can be borrowed. The borrower's name and the borrow date are recorded.
 - **Return** (`PUT /api/equipment/{id}/return`): only borrowed equipment can be returned. The borrower is cleared and `lastReturnedAt` is set to the return date. Borrowing again does not change `lastReturnedAt`.
-- Errors are returned as RFC 9457 `ProblemDetail` responses: `404` if the equipment does not exist, `409` if the operation is invalid for its current state (already borrowed / not borrowed).
+- Errors are returned as RFC 9457 `ProblemDetail` responses: `400` if the borrow request body fails validation, `404` if the equipment does not exist, `409` if the operation is invalid for its current state (already borrowed / not borrowed).
 - Concurrent requests on the same equipment are not protected against (out of scope for now).
 
 ## Tests
