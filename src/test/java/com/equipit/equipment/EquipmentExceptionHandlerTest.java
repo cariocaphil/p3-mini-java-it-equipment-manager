@@ -2,6 +2,7 @@ package com.equipit.equipment;
 
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -39,6 +40,7 @@ class EquipmentExceptionHandlerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(BORROW_BODY))
                 .andExpect(status().isNotFound())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(404))
                 .andExpect(jsonPath("$.detail").value("Equipment 99 not found"));
     }
@@ -52,6 +54,7 @@ class EquipmentExceptionHandlerTest {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(BORROW_BODY))
                 .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value("Equipment 1 is already borrowed"));
     }
@@ -62,7 +65,9 @@ class EquipmentExceptionHandlerTest {
 
         mockMvc.perform(put("/api/equipment/99/return"))
                 .andExpect(status().isNotFound())
-                .andExpect(jsonPath("$.status").value(404));
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(404))
+                .andExpect(jsonPath("$.detail").value("Equipment 99 not found"));
     }
 
     @Test
@@ -72,6 +77,7 @@ class EquipmentExceptionHandlerTest {
 
         mockMvc.perform(put("/api/equipment/1/return"))
                 .andExpect(status().isConflict())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
                 .andExpect(jsonPath("$.status").value(409))
                 .andExpect(jsonPath("$.detail").value("Equipment 1 is not borrowed"));
     }
