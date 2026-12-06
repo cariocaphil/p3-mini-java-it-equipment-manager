@@ -78,4 +78,37 @@ class EquipmentTest {
         assertThat(equipment.getBorrowedAt()).isEqualTo(LocalDate.of(2026, 12, 1));
         assertThat(equipment.isAvailable()).isFalse();
     }
+
+    @Test
+    void borrow_whenAvailableButBorrowerFieldsPresent_throwsAndLeavesStateUnchanged() {
+        Equipment equipment = new Equipment("Laptop", "Computer");
+        ReflectionTestUtils.setField(equipment, "id", 1L);
+        ReflectionTestUtils.setField(equipment, "borrowerFirstName", "Leftover");
+
+        assertThatThrownBy(() -> equipment.borrow("Ada", "Lovelace", BORROW_DATE))
+                .isInstanceOf(EquipmentStateException.class)
+                .hasMessage("Equipment 1 has inconsistent borrow state");
+
+        assertThat(equipment.isAvailable()).isTrue();
+        assertThat(equipment.getBorrowerFirstName()).isEqualTo("Leftover");
+        assertThat(equipment.getBorrowerLastName()).isNull();
+        assertThat(equipment.getBorrowedAt()).isNull();
+    }
+
+    @Test
+    void giveBack_whenBorrowedButBorrowerFieldsMissing_throwsAndLeavesStateUnchanged() {
+        Equipment equipment = new Equipment("Laptop", "Computer");
+        ReflectionTestUtils.setField(equipment, "id", 1L);
+        ReflectionTestUtils.setField(equipment, "available", false);
+
+        assertThatThrownBy(() -> equipment.giveBack(RETURN_DATE))
+                .isInstanceOf(EquipmentStateException.class)
+                .hasMessage("Equipment 1 has inconsistent borrow state");
+
+        assertThat(equipment.isAvailable()).isFalse();
+        assertThat(equipment.getBorrowerFirstName()).isNull();
+        assertThat(equipment.getBorrowerLastName()).isNull();
+        assertThat(equipment.getBorrowedAt()).isNull();
+        assertThat(equipment.getLastReturnedAt()).isNull();
+    }
 }

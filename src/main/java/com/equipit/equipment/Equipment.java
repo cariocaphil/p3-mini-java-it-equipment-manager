@@ -36,6 +36,7 @@ public class Equipment {
     public LocalDate getLastReturnedAt() { return lastReturnedAt; }
 
     public void borrow(String firstName, String lastName, LocalDate date) {
+        ensureBorrowStateConsistent();
         if (!available) {
             throw new EquipmentStateException("Equipment %d is already borrowed".formatted(id));
         }
@@ -46,6 +47,7 @@ public class Equipment {
     }
 
     public void giveBack(LocalDate date) {
+        ensureBorrowStateConsistent();
         if (available) {
             throw new EquipmentStateException("Equipment %d is not borrowed".formatted(id));
         }
@@ -54,5 +56,15 @@ public class Equipment {
         this.borrowerLastName = null;
         this.borrowedAt = null;
         this.lastReturnedAt = date;
+    }
+
+    private void ensureBorrowStateConsistent() {
+        boolean hasBorrower = borrowerFirstName != null || borrowerLastName != null || borrowedAt != null;
+        boolean fullyBorrowed = borrowerFirstName != null && borrowerLastName != null && borrowedAt != null;
+        boolean consistent = available ? !hasBorrower : fullyBorrowed;
+        if (!consistent) {
+            throw new EquipmentStateException(
+                    "Equipment %d has inconsistent borrow state".formatted(id));
+        }
     }
 }
