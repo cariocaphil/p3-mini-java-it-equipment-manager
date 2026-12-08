@@ -72,6 +72,21 @@ A small React + TypeScript client (Vite, no extra UI or HTTP library):
 - After each successful operation the list is reloaded from the API. After a `404` or `409` it is reloaded as well, because the displayed state was stale.
 - **French/English switch:** the choice is remembered in the browser.
 
+### Frontend structure
+
+```
+frontend/src
+├── api.ts          HTTP calls and ApiError: the frontend's service layer
+├── types.ts        Equipment, Borrower and field-error types matching the API JSON
+├── hooks/          State and workflows: useEquipment (list), useEquipmentActions (select, borrow, return), useLang
+├── components/     Rendering only: AppHeader, StatusBanner, EquipmentTable/EquipmentRow, BorrowForm/BorrowFields
+├── i18n.ts         French/English messages
+├── format.ts       Date formatting
+└── App.tsx         Composes the hooks and components
+```
+
+This mirrors the backend's separation: HTTP access lives in `api.ts`, state and workflows in hooks, and rendering in components, which receive data and callbacks through props.
+
 ## REST API
 
 The API intentionally exposes only three endpoints (no full CRUD).
@@ -210,7 +225,7 @@ cd frontend && npm test && npm run typecheck  # frontend: Vitest + TypeScript
 
 - `EquipmentApiIntegrationTest` exercises the controller, service, repository and SQLite layers together. It checks the HTTP status and the persisted state, and that rejected operations change nothing.
 - Each Spring Boot test uses its own temporary SQLite database, so it never touches `data/equipit.db` and does not depend on demo data.
-- The frontend tests cover the API client: 200 responses, `400` field errors, `404`, `409`, non-JSON errors and network failures. They also check that the French and English translations have the same keys.
+- The frontend tests cover the API client: 200 responses, `400` field errors, `404`, `409`, non-JSON errors and network failures. They also check that the French and English translations have the same keys, and test the helpers of `useEquipmentActions` that map API errors to HTTP statuses and rejected form fields.
 
 ## Live demonstration
 
