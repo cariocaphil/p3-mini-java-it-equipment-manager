@@ -14,7 +14,7 @@ EquipIT is a Spring Boot API and React client for managing internal IT equipment
 mvn spring-boot:run
 ```
 
-The API is available at `http://localhost:8080` and Swagger UI at `http://localhost:8080/swagger-ui.html`.
+The API is available at `http://localhost:8080` and Swagger UI at `http://localhost:8080/swagger-ui/index.html`.
 
 ## Run the client
 
@@ -24,11 +24,61 @@ npm install
 npm run dev
 ```
 
-## API
+## REST API
 
-- `GET /api/equipment`
-- `PUT /api/equipment/{id}/borrow`
-- `PUT /api/equipment/{id}/return`
+The API intentionally exposes only three endpoints (no full CRUD).
+
+| Method | Path | Purpose | Success | Errors |
+|---|---|---|---|---|
+| `GET` | `/api/equipment` | List all equipment | `200` | – |
+| `PUT` | `/api/equipment/{id}/borrow` | Borrow available equipment | `200` | `400`, `404`, `409` |
+| `PUT` | `/api/equipment/{id}/return` | Return borrowed equipment | `200` | `404`, `409` |
+
+Roles:
+- The **controller** handles HTTP only: routes, path variables, request body and status codes.
+- The **`BorrowRequest` DTO** validates incoming data with Bean Validation (`@NotBlank` on `firstName` and `lastName`). An invalid request is rejected with `400` before it reaches the service.
+- The **service** and the **`Equipment` model** enforce the business rules: `404` when the equipment does not exist, `409` when it is already borrowed or not borrowed.
+
+### Swagger UI and OpenAPI
+
+With the application running:
+
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`. The configured `springdoc.swagger-ui.path`, `/swagger-ui.html`, redirects there.
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+To try the API in Swagger UI:
+1. Open the **Equipment** group.
+2. Expand an endpoint.
+3. Click **Try it out**, fill in `id` (and the JSON body for borrow), then click **Execute**.
+
+### Examples (cURL)
+
+```bash
+# List equipment
+curl http://localhost:8080/api/equipment
+
+# Borrow equipment 1
+curl -X PUT http://localhost:8080/api/equipment/1/borrow \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Ada","lastName":"Lovelace"}'
+
+# Return equipment 1
+curl -X PUT http://localhost:8080/api/equipment/1/return
+```
+
+Invalid borrow request (whitespace-only first name), which returns `400 Bad Request`:
+
+```bash
+curl -i -X PUT http://localhost:8080/api/equipment/1/borrow \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"  ","lastName":"Lovelace"}'
+```
+
+```json
+{"detail":"Request validation failed","instance":"/api/equipment/1/borrow","status":400,"title":"Bad Request","errors":[{"field":"firstName","message":"must not be blank"}]}
+```
+
+A missing or malformed JSON body also returns `400`, but with Spring Boot's default error body rather than a `ProblemDetail`.
 
 ## Structure
 
