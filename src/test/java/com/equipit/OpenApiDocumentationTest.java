@@ -34,6 +34,7 @@ class OpenApiDocumentationTest {
     static void isolatedDatabase(DynamicPropertyRegistry registry) {
         registry.add("spring.datasource.url",
                 () -> "jdbc:sqlite:" + tempDir.resolve("openapi-test.db"));
+        registry.add("equipit.demo-data.enabled", () -> "false");
     }
 
     @Autowired
