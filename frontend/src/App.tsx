@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ApiError, borrowEquipment, returnEquipment } from './api';
 import { AppHeader } from './components/AppHeader';
-import { BorrowForm, type BorrowField } from './components/BorrowForm';
+import type { BorrowField } from './components/BorrowFields';
+import { BorrowForm } from './components/BorrowForm';
 import { EquipmentTable } from './components/EquipmentTable';
 import { StatusBanner, type Banner } from './components/StatusBanner';
 import { errorKey, loadLang, saveLang, t, type Lang, type MessageKey } from './i18n';
