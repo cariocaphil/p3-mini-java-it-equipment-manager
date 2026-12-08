@@ -120,4 +120,57 @@ class EquipmentExceptionHandlerTest {
 
         verify(service, never()).borrowEquipment(anyLong(), anyString(), anyString());
     }
+
+    @Test
+    void borrow_whenFirstNameMissing_returns400ProblemDetail() throws Exception {
+        expectValidationError("{\"lastName\":\"Lovelace\"}", "firstName");
+    }
+
+    @Test
+    void borrow_whenFirstNameWhitespaceOnly_returns400ProblemDetail() throws Exception {
+        expectValidationError("{\"firstName\":\"   \",\"lastName\":\"Lovelace\"}", "firstName");
+    }
+
+    @Test
+    void borrow_whenLastNameEmpty_returns400ProblemDetail() throws Exception {
+        expectValidationError("{\"firstName\":\"Ada\",\"lastName\":\"\"}", "lastName");
+    }
+
+    @Test
+    void borrow_whenLastNameWhitespaceOnly_returns400ProblemDetail() throws Exception {
+        expectValidationError("{\"firstName\":\"Ada\",\"lastName\":\"   \"}", "lastName");
+    }
+
+    @Test
+    void borrow_whenBodyMissing_returns400() throws Exception {
+        mockMvc.perform(put("/api/equipment/1/borrow")
+                        .contentType(MediaType.APPLICATION_JSON))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).borrowEquipment(anyLong(), anyString(), anyString());
+    }
+
+    @Test
+    void borrow_whenBodyMalformed_returns400() throws Exception {
+        mockMvc.perform(put("/api/equipment/1/borrow")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"firstName\":"))
+                .andExpect(status().isBadRequest());
+
+        verify(service, never()).borrowEquipment(anyLong(), anyString(), anyString());
+    }
+
+    private void expectValidationError(String body, String field) throws Exception {
+        mockMvc.perform(put("/api/equipment/1/borrow")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(body))
+                .andExpect(status().isBadRequest())
+                .andExpect(content().contentTypeCompatibleWith(MediaType.APPLICATION_PROBLEM_JSON))
+                .andExpect(jsonPath("$.status").value(400))
+                .andExpect(jsonPath("$.detail").value("Request validation failed"))
+                .andExpect(jsonPath("$.errors.length()").value(1))
+                .andExpect(jsonPath("$.errors[0].field").value(field));
+
+        verify(service, never()).borrowEquipment(anyLong(), anyString(), anyString());
+    }
 }
