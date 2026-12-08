@@ -1,4 +1,6 @@
-package com.equipit.equipment;
+package com.equipit.repository;
+
+import com.equipit.model.Equipment;
 
 import org.springframework.data.jpa.repository.JpaRepository;
 

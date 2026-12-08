@@ -1,4 +1,8 @@
-package com.equipit.equipment;
+package com.equipit.controller;
+
+import com.equipit.dto.BorrowRequest;
+import com.equipit.model.Equipment;
+import com.equipit.service.EquipmentService;
 
 import jakarta.validation.Valid;
 import java.util.List;

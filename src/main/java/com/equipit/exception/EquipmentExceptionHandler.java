@@ -1,4 +1,4 @@
-package com.equipit.equipment;
+package com.equipit.exception;
 
 import java.util.LinkedHashMap;
 import java.util.List;

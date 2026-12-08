@@ -1,4 +1,9 @@
-package com.equipit.equipment;
+package com.equipit.service;
+
+import com.equipit.exception.EquipmentNotFoundException;
+import com.equipit.exception.EquipmentStateException;
+import com.equipit.model.Equipment;
+import com.equipit.repository.EquipmentRepository;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;

@@ -1,4 +1,6 @@
-package com.equipit.equipment;
+package com.equipit.model;
+
+import com.equipit.exception.EquipmentStateException;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

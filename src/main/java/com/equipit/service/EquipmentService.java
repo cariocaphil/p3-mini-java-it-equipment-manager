@@ -1,4 +1,8 @@
-package com.equipit.equipment;
+package com.equipit.service;
+
+import com.equipit.exception.EquipmentNotFoundException;
+import com.equipit.model.Equipment;
+import com.equipit.repository.EquipmentRepository;
 
 import java.time.Clock;
 import java.time.LocalDate;
