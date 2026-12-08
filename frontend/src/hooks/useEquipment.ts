@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
-import { ApiError, listEquipment } from './api';
-import type { MessageKey } from './i18n';
-import type { Equipment } from './types';
+import { ApiError, listEquipment } from '../api';
+import type { MessageKey } from '../i18n';
+import type { Equipment } from '../types';
 
 /** Loads the equipment list on mount and exposes a refresh to reload the persisted state. */
 export function useEquipment() {
