@@ -1,6 +1,6 @@
-import { formatDate } from '../format';
 import type { Lang, MessageKey } from '../i18n';
 import type { Equipment } from '../types';
+import { EquipmentRow } from './EquipmentRow';
 
 interface Props {
   lang: Lang;
@@ -64,43 +64,5 @@ export function EquipmentTable({
         </table>
       )}
     </section>
-  );
-}
-
-interface RowProps {
-  item: Equipment;
-  lang: Lang;
-  tr: (key: MessageKey) => string;
-  selected: boolean;
-  pending: boolean;
-  returning: boolean;
-  onBorrow: (id: number) => void;
-  onReturn: (id: number) => void;
-}
-
-function EquipmentRow({ item, lang, tr, selected, pending, returning, onBorrow, onReturn }: RowProps) {
-  return (
-    <tr className={selected ? 'selected' : undefined}>
-      <td>{item.name}</td>
-      <td>{item.category}</td>
-      <td>
-        <span className={`badge ${item.available ? 'available' : 'borrowed'}`}>
-          {tr(item.available ? 'statusAvailable' : 'statusBorrowed')}
-        </span>
-      </td>
-      <td>{item.available ? '—' : `${item.borrowerFirstName ?? ''} ${item.borrowerLastName ?? ''}`}</td>
-      <td>{item.available ? '—' : formatDate(item.borrowedAt, lang)}</td>
-      <td>
-        {item.available ? (
-          <button type="button" onClick={() => onBorrow(item.id)} disabled={pending}>
-            {tr('actionBorrow')}
-          </button>
-        ) : (
-          <button type="button" className="secondary" onClick={() => onReturn(item.id)} disabled={pending}>
-            {returning ? tr('pending') : tr('actionReturn')}
-          </button>
-        )}
-      </td>
-    </tr>
   );
 }
