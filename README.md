@@ -8,21 +8,84 @@ EquipIT is a Spring Boot API and React client for managing internal IT equipment
 - Maven 3.9+
 - Node.js LTS
 
-## Run the API
+## Build and run
+
+Install the frontend dependencies once:
 
 ```bash
-mvn spring-boot:run
+cd frontend && npm install
 ```
 
-The API is available at `http://localhost:8080` and Swagger UI at `http://localhost:8080/swagger-ui/index.html`.
-
-## Run the client
+### Option A: development (two terminals)
 
 ```bash
-cd frontend
-npm install
-npm run dev
+mvn spring-boot:run          # terminal 1: API on http://localhost:8080
+cd frontend && npm run dev   # terminal 2: UI on http://localhost:5173
 ```
+
+The Vite dev server proxies `/api` to `http://localhost:8080`, so the UI uses relative `/api/...` URLs.
+
+### Option B: single server (UI served by Spring Boot)
+
+```bash
+cd frontend && npm run build && cd ..   # outputs to src/main/resources/static
+mvn spring-boot:run                     # UI and API on http://localhost:8080
+```
+
+To produce a self-contained JAR that includes the UI:
+
+```bash
+cd frontend && npm run build && cd ..
+mvn clean package
+java -jar target/equipit-api-0.0.1-SNAPSHOT.jar
+```
+
+`src/main/resources/static` is reserved for generated frontend assets. It is emptied on every frontend build and is gitignored, so do not put hand-written files there.
+
+- Frontend: `http://localhost:8080/` (or `http://localhost:5173` in option A)
+- Swagger UI: `http://localhost:8080/swagger-ui/index.html`
+- OpenAPI JSON: `http://localhost:8080/v3/api-docs`
+
+## Demonstration data
+
+Demo data is **off by default** (`equipit.demo-data.enabled=false`), so your normal database `data/equipit.db` is never modified. To run with demo data, enable it on the command line and point to a separate demo database:
+
+```bash
+mvn spring-boot:run -Dspring-boot.run.arguments="--equipit.demo-data.enabled=true --spring.datasource.url=jdbc:sqlite:./data/equipit-demo.db"
+
+# or, with the packaged JAR
+java -jar target/equipit-api-0.0.1-SNAPSHOT.jar \
+  --equipit.demo-data.enabled=true \
+  --spring.datasource.url=jdbc:sqlite:./data/equipit-demo.db
+```
+
+At startup `DemoDataInitializer` adds 6 items (4 available and 2 borrowed), **only if the database is empty**. Restarting never duplicates or overwrites data. To reset the demo, stop the application and delete `data/equipit-demo.db` only. Database files (`data/`, `*.db`) are gitignored.
+
+## Frontend
+
+A small React + TypeScript client (Vite, no extra UI or HTTP library):
+
+- **Equipment table:** status, borrower and borrow date, with loading, empty and error (retry) states.
+- **Borrow form:** opens from an available item. Fields are required and cannot be blank. Backend validation errors are shown next to the fields.
+- **Return action:** shown on borrowed items.
+- While a borrow or return request is pending, the action buttons are disabled, which prevents duplicate submissions.
+- After each successful operation the list is reloaded from the API. After a `404` or `409` it is reloaded as well, because the displayed state was stale.
+- **French/English switch:** the choice is remembered in the browser.
+
+### Frontend structure
+
+```
+frontend/src
+├── api.ts          HTTP calls and ApiError: the frontend's service layer
+├── types.ts        Equipment, Borrower and field-error types matching the API JSON
+├── hooks/          State and workflows: useEquipment (list), useEquipmentActions (select, borrow, return), useLang
+├── components/     Rendering only: AppHeader, StatusBanner, EquipmentTable/EquipmentRow, BorrowForm/BorrowFields
+├── i18n.ts         French/English messages
+├── format.ts       Date formatting
+└── App.tsx         Composes the hooks and components
+```
+
+This mirrors the backend's separation: HTTP access lives in `api.ts`, state and workflows in hooks, and rendering in components, which receive data and callbacks through props.
 
 ## REST API
 
@@ -93,7 +156,7 @@ com.equipit
 ├── model/                       Equipment (JPA entity + domain rules)
 ├── dto/                         BorrowRequest
 ├── exception/                   EquipmentNotFoundException, EquipmentStateException, EquipmentExceptionHandler
-└── config/                      ClockConfig
+└── config/                      ClockConfig, DemoDataInitializer (opt-in demo data)
 ```
 
 ### Responsibilities
@@ -106,7 +169,7 @@ com.equipit
 | `model` | Entity and domain rules (`Equipment.borrow` / `giveBack`, state consistency). |
 | `dto` | Request objects exchanged with the API, kept separate from the entity. |
 | `exception` | Domain exceptions and their translation into HTTP responses. |
-| `config` | Spring configuration (the `Clock` bean, so time can be controlled in tests). |
+| `config` | Spring configuration (the `Clock` bean, so time can be controlled in tests) and the opt-in demo-data initializer. |
 
 The `exception` package holds three kinds of classes. `EquipmentStateException` is a business-rule violation. `EquipmentNotFoundException` is a missing resource. `EquipmentExceptionHandler` translates those exceptions into HTTP `ProblemDetail` responses, so it belongs conceptually to the web layer. For a project this size they stay together rather than in an extra package. `model` depends on `exception` because the entity throws `EquipmentStateException`.
 
@@ -156,5 +219,34 @@ The **Strategy** pattern could become useful if different equipment categories n
 ## Tests
 
 ```bash
-mvn test
+mvn test                                      # backend: unit, controller and integration tests
+cd frontend && npm test && npm run typecheck  # frontend: Vitest + TypeScript
 ```
+
+- `EquipmentApiIntegrationTest` exercises the controller, service, repository and SQLite layers together. It checks the HTTP status and the persisted state, and that rejected operations change nothing.
+- Each Spring Boot test uses its own temporary SQLite database, so it never touches `data/equipit.db` and does not depend on demo data.
+- The frontend tests cover the API client: 200 responses, `400` field errors, `404`, `409`, non-JSON errors and network failures. They also check that the French and English translations have the same keys, and test the helpers of `useEquipmentActions` that map API errors to HTTP statuses and rejected form fields.
+
+## Live demonstration
+
+1. Build the UI and start the app with demo data (see *Build and run*, option B, and *Demonstration data*).
+2. Open Swagger UI at `http://localhost:8080/swagger-ui/index.html`.
+3. Run `GET /api/equipment` → `200` with 6 items.
+4. Open `http://localhost:8080/` in the browser.
+5. Check that the table shows the same items, including the 2 borrowed ones and their borrowers.
+6. Click **Emprunter** on an available item, enter a first and last name, then confirm.
+7. Check that the item is now *Emprunté* and shows the borrower and today's date.
+8. Click **Rendre** on that item.
+9. Check that it is *Disponible* again.
+10. Click **English** and check that all labels switch, then switch back.
+11. Invalid requests:
+    - Submit the form with a blank name, which is refused in the browser.
+    - In Swagger UI, send a blank `firstName` (`400`), borrow an already borrowed item (`409`) and use `id` 999 (`404`).
+12. Reload the page and check that the table shows the persisted state.
+
+## Deviations from the original OpenClassrooms brief
+
+- **Successful borrow and return return `200 OK` with the updated equipment**, instead of `204 No Content`. This is the contract established in PR #3, and the client uses the returned state.
+- **State conflicts return `409 Conflict`**, instead of `400 Bad Request`: borrowing an item that is already borrowed, or returning an item that is not borrowed. `400` is reserved for invalid input.
+- **The React app is served by Spring Boot as static resources** (`src/main/resources/static`, built by Vite) instead of through Thymeleaf templates. The project has no Thymeleaf dependency.
+- The supplied frontend was only a placeholder, so a minimal UI was written in the existing Vite/React app.
