@@ -29,6 +29,8 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
   // While any borrow/return request is in flight, every mutation control is disabled.
   const [pending, setPending] = useState(false);
   const [returningId, setReturningId] = useState<number | null>(null);
+  // Item whose return awaits the user's confirmation (no request sent yet).
+  const [returnCandidateId, setReturnCandidateId] = useState<number | null>(null);
   // Synchronous guard: a fast double click can fire before the disabled state is rendered.
   const inFlight = useRef(false);
   const [banner, setBanner] = useState<Banner | null>(null);
@@ -38,15 +40,26 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
     const items = await refresh();
     if (items) {
       setSelectedId((id) => (items.some((e) => e.id === id && e.available) ? id : null));
+      setReturnCandidateId((id) => (items.some((e) => e.id === id && !e.available) ? id : null));
     }
   }, [refresh]);
 
   const select = useCallback((id: number) => {
     setSelectedId(id);
+    setReturnCandidateId(null);
     setBanner(null);
   }, []);
 
   const cancel = useCallback(() => setSelectedId(null), []);
+
+  /** First step of a return: asks for confirmation instead of sending the request. */
+  const requestReturn = useCallback((id: number) => {
+    setReturnCandidateId(id);
+    setSelectedId(null);
+    setBanner(null);
+  }, []);
+
+  const cancelReturn = useCallback(() => setReturnCandidateId(null), []);
 
   async function handleMutationError(error: unknown) {
     const status = statusOf(error);
@@ -93,8 +106,12 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
       inFlight.current = false;
       setPending(false);
       setReturningId(null);
+      setReturnCandidateId(null);
     }
   }
 
-  return { selectedId, pending, returningId, banner, reload, select, cancel, borrow, giveBack };
+  return {
+    selectedId, pending, returningId, returnCandidateId, banner,
+    reload, select, cancel, requestReturn, cancelReturn, borrow, giveBack,
+  };
 }

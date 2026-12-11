@@ -1,6 +1,7 @@
 import { AppHeader } from './components/AppHeader';
 import { BorrowForm } from './components/BorrowForm';
 import { EquipmentTable } from './components/EquipmentTable';
+import { ReturnConfirm } from './components/ReturnConfirm';
 import { StatusBanner } from './components/StatusBanner';
 import { useEquipment } from './hooks/useEquipment';
 import { useEquipmentActions } from './hooks/useEquipmentActions';
@@ -10,6 +11,7 @@ export function App() {
   const { equipment, loading, loadFailed, refresh } = useEquipment();
   const actions = useEquipmentActions(refresh);
   const selected = equipment.find((e) => e.id === actions.selectedId) ?? null;
+  const returning = equipment.find((e) => e.id === actions.returnCandidateId) ?? null;
 
   return (
     <main>
@@ -19,14 +21,23 @@ export function App() {
         equipment={equipment}
         loading={loading}
         loadFailed={loadFailed}
-        selectedId={actions.selectedId}
+        selectedId={actions.selectedId ?? actions.returnCandidateId}
         pending={actions.pending}
         returningId={actions.returningId}
         onRetry={() => void actions.reload()}
         onBorrow={actions.select}
-        onReturn={(id) => void actions.giveBack(id)}
+        onReturn={actions.requestReturn}
       />
-      <BorrowForm selected={selected} pending={actions.pending} onSubmit={actions.borrow} onCancel={actions.cancel} />
+      {returning ? (
+        <ReturnConfirm
+          item={returning}
+          pending={actions.pending}
+          onConfirm={() => void actions.giveBack(returning.id)}
+          onCancel={actions.cancelReturn}
+        />
+      ) : (
+        <BorrowForm selected={selected} pending={actions.pending} onSubmit={actions.borrow} onCancel={actions.cancel} />
+      )}
     </main>
   );
 }

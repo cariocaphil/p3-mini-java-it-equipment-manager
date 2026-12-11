@@ -43,6 +43,12 @@ const fr = {
       return: 'Rendre',
     },
     returnSuccess: 'Matériel rendu.',
+    returnConfirm: {
+      title: 'Rendre un matériel',
+      selected: 'Matériel à rendre',
+      hint: 'Confirmez le retour de ce matériel.',
+      confirm: 'Confirmer le retour',
+    },
   },
   borrow: {
     title: 'Emprunter un matériel',
@@ -106,6 +112,12 @@ const en: DeepStrings<typeof fr> = {
       return: 'Return',
     },
     returnSuccess: 'Equipment returned.',
+    returnConfirm: {
+      title: 'Return equipment',
+      selected: 'Equipment to return',
+      hint: 'Confirm the return of this equipment.',
+      confirm: 'Confirm return',
+    },
   },
   borrow: {
     title: 'Borrow equipment',
