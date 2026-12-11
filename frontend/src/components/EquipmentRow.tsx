@@ -22,7 +22,7 @@ export function EquipmentRow({ item, lang, tr, selected, pending, returning, onB
       <td>{item.category}</td>
       <td>
         <span className={`badge ${item.available ? 'available' : 'borrowed'}`}>
-          {tr(item.available ? 'statusAvailable' : 'statusBorrowed')}
+          {tr(item.available ? 'equipment.status.available' : 'equipment.status.borrowed')}
         </span>
       </td>
       <td>{item.available ? '—' : `${item.borrowerFirstName ?? ''} ${item.borrowerLastName ?? ''}`}</td>
@@ -30,11 +30,11 @@ export function EquipmentRow({ item, lang, tr, selected, pending, returning, onB
       <td>
         {item.available ? (
           <button type="button" onClick={() => onBorrow(item.id)} disabled={pending}>
-            {tr('actionBorrow')}
+            {tr('equipment.actions.borrow')}
           </button>
         ) : (
           <button type="button" className="secondary" onClick={() => onReturn(item.id)} disabled={pending}>
-            {returning ? tr('pending') : tr('actionReturn')}
+            {returning ? tr('common.pending') : tr('equipment.actions.return')}
           </button>
         )}
       </td>

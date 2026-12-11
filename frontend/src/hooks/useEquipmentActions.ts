@@ -65,7 +65,7 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
     try {
       await borrowEquipment(selectedId, borrower);
       setSelectedId(null);
-      setBanner({ kind: 'success', key: 'borrowSuccess' });
+      setBanner({ kind: 'success', key: 'borrow.success' });
       await reload();
       return [];
     } catch (error) {
@@ -85,7 +85,7 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
     setBanner(null);
     try {
       await returnEquipment(id);
-      setBanner({ kind: 'success', key: 'returnSuccess' });
+      setBanner({ kind: 'success', key: 'equipment.returnSuccess' });
       await reload();
     } catch (error) {
       await handleMutationError(error);

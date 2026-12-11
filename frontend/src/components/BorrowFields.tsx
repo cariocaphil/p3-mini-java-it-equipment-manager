@@ -38,10 +38,10 @@ export function BorrowFields({ tr, selected, pending, onSubmit, onCancel }: Prop
   return (
     <form onSubmit={(e) => void submit(e)} noValidate className="borrow-form">
       <p>
-        {tr('selectedEquipment')} : <strong>{selected.name}</strong>
+        {tr('borrow.selected')} : <strong>{selected.name}</strong>
       </p>
       <label>
-        {tr('firstName')}
+        {tr('borrow.firstName')}
         <input
           value={firstName}
           onChange={(e) => setFirstName(e.target.value)}
@@ -49,10 +49,10 @@ export function BorrowFields({ tr, selected, pending, onSubmit, onCancel }: Prop
           disabled={pending}
           required
         />
-        {invalid.firstName && <span className="field-error">{tr('required')}</span>}
+        {invalid.firstName && <span className="field-error">{tr('common.required')}</span>}
       </label>
       <label>
-        {tr('lastName')}
+        {tr('borrow.lastName')}
         <input
           value={lastName}
           onChange={(e) => setLastName(e.target.value)}
@@ -60,14 +60,14 @@ export function BorrowFields({ tr, selected, pending, onSubmit, onCancel }: Prop
           disabled={pending}
           required
         />
-        {invalid.lastName && <span className="field-error">{tr('required')}</span>}
+        {invalid.lastName && <span className="field-error">{tr('common.required')}</span>}
       </label>
       <div className="form-actions">
         <button type="submit" disabled={pending}>
-          {pending ? tr('pending') : tr('submitBorrow')}
+          {pending ? tr('common.pending') : tr('borrow.submit')}
         </button>
         <button type="button" className="secondary" onClick={onCancel} disabled={pending}>
-          {tr('cancel')}
+          {tr('common.cancel')}
         </button>
       </div>
     </form>

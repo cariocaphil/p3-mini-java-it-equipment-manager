@@ -16,9 +16,9 @@ interface Props {
 export function BorrowForm({ tr, selected, pending, onSubmit, onCancel }: Props) {
   return (
     <section>
-      <h2>{tr('borrowTitle')}</h2>
+      <h2>{tr('borrow.title')}</h2>
       {!selected ? (
-        <p className="muted">{tr('borrowHint')}</p>
+        <p className="muted">{tr('borrow.hint')}</p>
       ) : (
         // Keyed by equipment: choosing another item starts with an empty form.
         <BorrowFields key={selected.id} tr={tr} selected={selected} pending={pending} onSubmit={onSubmit} onCancel={onCancel} />
