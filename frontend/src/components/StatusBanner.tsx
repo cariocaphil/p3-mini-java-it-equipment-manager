@@ -1,13 +1,15 @@
 import type { MessageKey } from '../i18n';
 
+import { useLang } from '../LangContext';
+
 export type Banner = { kind: 'success' | 'error'; key: MessageKey };
 
 interface Props {
   banner: Banner | null;
-  tr: (key: MessageKey) => string;
 }
 
-export function StatusBanner({ banner, tr }: Props) {
+export function StatusBanner({ banner }: Props) {
+  const { tr } = useLang();
   if (!banner) return null;
   return (
     <p className={`banner ${banner.kind}`} role={banner.kind === 'error' ? 'alert' : 'status'}>

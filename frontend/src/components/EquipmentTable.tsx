@@ -1,10 +1,9 @@
-import type { Lang, MessageKey } from '../i18n';
+import type { MessageKey } from '../i18n';
+import { useLang } from '../LangContext';
 import type { Equipment } from '../types';
 import { EquipmentRow } from './EquipmentRow';
 
 interface Props {
-  lang: Lang;
-  tr: (key: MessageKey) => string;
   equipment: Equipment[];
   loading: boolean;
   loadFailed: MessageKey | null;
@@ -19,8 +18,9 @@ interface Props {
 
 /** Equipment section: loading, error (with retry) and empty states, then the table. */
 export function EquipmentTable({
-  lang, tr, equipment, loading, loadFailed, selectedId, pending, returningId, onRetry, onBorrow, onReturn,
+  equipment, loading, loadFailed, selectedId, pending, returningId, onRetry, onBorrow, onReturn,
 }: Props) {
+  const { tr } = useLang();
   return (
     <section>
       <h2>{tr('equipment.title')}</h2>
@@ -51,8 +51,6 @@ export function EquipmentTable({
               <EquipmentRow
                 key={item.id}
                 item={item}
-                lang={lang}
-                tr={tr}
                 selected={item.id === selectedId}
                 pending={pending}
                 returning={item.id === returningId}

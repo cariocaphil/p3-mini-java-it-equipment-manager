@@ -1,11 +1,9 @@
 import { formatDate } from '../format';
-import type { Lang, MessageKey } from '../i18n';
+import { useLang } from '../LangContext';
 import type { Equipment } from '../types';
 
 interface Props {
   item: Equipment;
-  lang: Lang;
-  tr: (key: MessageKey) => string;
   selected: boolean;
   /** True while a borrow or return request is in flight: the action is disabled. */
   pending: boolean;
@@ -15,7 +13,8 @@ interface Props {
 }
 
 /** One equipment line: status badge, borrower, borrow date and the borrow or return action. */
-export function EquipmentRow({ item, lang, tr, selected, pending, returning, onBorrow, onReturn }: Props) {
+export function EquipmentRow({ item, selected, pending, returning, onBorrow, onReturn }: Props) {
+  const { lang, tr } = useLang();
   return (
     <tr className={selected ? 'selected' : undefined}>
       <td>{item.name}</td>

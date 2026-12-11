@@ -1,11 +1,10 @@
 import { useState, type FormEvent } from 'react';
-import type { MessageKey } from '../i18n';
+import { useLang } from '../LangContext';
 import type { Borrower, Equipment } from '../types';
 
 export type BorrowField = keyof Borrower;
 
 interface Props {
-  tr: (key: MessageKey) => string;
   selected: Equipment;
   pending: boolean;
   /** Sends the borrow request. Resolves with the fields the backend rejected (empty otherwise). */
@@ -14,7 +13,8 @@ interface Props {
 }
 
 /** Borrower inputs with client-side validation and the backend's rejected fields. */
-export function BorrowFields({ tr, selected, pending, onSubmit, onCancel }: Props) {
+export function BorrowFields({ selected, pending, onSubmit, onCancel }: Props) {
+  const { tr } = useLang();
   const [firstName, setFirstName] = useState('');
   const [lastName, setLastName] = useState('');
   const [invalid, setInvalid] = useState<Partial<Record<BorrowField, true>>>({});
