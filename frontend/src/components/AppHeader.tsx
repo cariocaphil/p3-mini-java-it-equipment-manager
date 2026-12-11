@@ -1,20 +1,15 @@
-import type { Lang, MessageKey } from '../i18n';
+import { useLang } from '../LangContext';
 
-interface Props {
-  lang: Lang;
-  tr: (key: MessageKey) => string;
-  onToggleLang: () => void;
-}
-
-export function AppHeader({ lang, tr, onToggleLang }: Props) {
+export function AppHeader() {
+  const { lang, tr, toggleLang } = useLang();
   return (
     <header className="app-header">
       <div>
         <h1>EquipIT</h1>
-        <p className="subtitle">{tr('subtitle')}</p>
+        <p className="subtitle">{tr('app.subtitle')}</p>
       </div>
-      <button type="button" className="secondary" onClick={onToggleLang} lang={lang === 'fr' ? 'en' : 'fr'}>
-        {tr('switchLanguage')}
+      <button type="button" className="secondary" onClick={toggleLang} lang={lang === 'fr' ? 'en' : 'fr'}>
+        {tr('app.switchLanguage')}
       </button>
     </header>
   );

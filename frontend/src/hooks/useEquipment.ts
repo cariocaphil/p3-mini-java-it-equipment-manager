@@ -17,7 +17,7 @@ export function useEquipment() {
       setLoadFailed(null);
       return items;
     } catch (error) {
-      setLoadFailed(error instanceof ApiError && error.status === 0 ? 'errorNetwork' : 'loadError');
+      setLoadFailed(error instanceof ApiError && error.status === 0 ? 'errors.network' : 'equipment.loadError');
       return null;
     } finally {
       setLoading(false);

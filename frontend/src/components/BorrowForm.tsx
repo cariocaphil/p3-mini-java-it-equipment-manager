@@ -1,9 +1,8 @@
-import type { MessageKey } from '../i18n';
+import { useLang } from '../LangContext';
 import type { Borrower, Equipment } from '../types';
 import { BorrowFields, type BorrowField } from './BorrowFields';
 
 interface Props {
-  tr: (key: MessageKey) => string;
   /** The equipment chosen in the table, or null when nothing is selected. */
   selected: Equipment | null;
   pending: boolean;
@@ -13,15 +12,16 @@ interface Props {
 }
 
 /** Borrow section: a hint until an item is selected, then the borrower form. */
-export function BorrowForm({ tr, selected, pending, onSubmit, onCancel }: Props) {
+export function BorrowForm({ selected, pending, onSubmit, onCancel }: Props) {
+  const { tr } = useLang();
   return (
     <section>
-      <h2>{tr('borrowTitle')}</h2>
+      <h2>{tr('borrow.title')}</h2>
       {!selected ? (
-        <p className="muted">{tr('borrowHint')}</p>
+        <p className="muted">{tr('borrow.hint')}</p>
       ) : (
         // Keyed by equipment: choosing another item starts with an empty form.
-        <BorrowFields key={selected.id} tr={tr} selected={selected} pending={pending} onSubmit={onSubmit} onCancel={onCancel} />
+        <BorrowFields key={selected.id} selected={selected} pending={pending} onSubmit={onSubmit} onCancel={onCancel} />
       )}
     </section>
   );

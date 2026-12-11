@@ -1,98 +1,158 @@
 export type Lang = 'fr' | 'en';
 
 const fr = {
-  subtitle: 'Gestion des prêts de matériel informatique',
-  switchLanguage: 'English',
-  equipmentTitle: 'Matériel',
-  colName: 'Nom',
-  colCategory: 'Catégorie',
-  colStatus: 'Statut',
-  colBorrower: 'Emprunteur',
-  colBorrowedAt: 'Emprunté le',
-  colActions: 'Actions',
-  statusAvailable: 'Disponible',
-  statusBorrowed: 'Emprunté',
-  actionBorrow: 'Emprunter',
-  actionReturn: 'Rendre',
-  loading: 'Chargement du matériel…',
-  empty: 'Aucun matériel enregistré.',
-  loadError: 'Impossible de charger le matériel.',
-  retry: 'Réessayer',
-  borrowTitle: 'Emprunter un matériel',
-  borrowHint: 'Choisissez un matériel disponible dans le tableau.',
-  selectedEquipment: 'Matériel sélectionné',
-  firstName: 'Prénom',
-  lastName: 'Nom',
-  submitBorrow: 'Confirmer l’emprunt',
-  cancel: 'Annuler',
-  pending: 'Envoi…',
-  required: 'Ce champ est obligatoire.',
-  borrowSuccess: 'Matériel emprunté.',
-  returnSuccess: 'Matériel rendu.',
-  errorValidation: 'Les informations saisies sont invalides.',
-  errorNotFound: 'Ce matériel n’existe plus.',
-  errorConflict: 'Opération impossible : l’état du matériel a changé. La liste a été actualisée.',
-  errorNetwork: 'Le serveur est injoignable.',
-  errorUnknown: 'Une erreur inattendue est survenue.',
+  // --- General app keys ---
+  app: {
+    subtitle: 'Gestion des prêts de matériel informatique',
+    switchLanguage: 'English',
+  },
+  common: {
+    cancel: 'Annuler',
+    retry: 'Réessayer',
+    pending: 'Envoi…',
+    required: 'Ce champ est obligatoire.',
+  },
+  errors: {
+    validation: 'Les informations saisies sont invalides.',
+    notFound: 'Ce matériel n’existe plus.',
+    conflict: 'Opération impossible : l’état du matériel a changé. La liste a été actualisée.',
+    network: 'Le serveur est injoignable.',
+    unknown: 'Une erreur inattendue est survenue.',
+  },
+
+  // --- Business keys ---
+  equipment: {
+    title: 'Matériel',
+    loading: 'Chargement du matériel…',
+    empty: 'Aucun matériel enregistré.',
+    loadError: 'Impossible de charger le matériel.',
+    columns: {
+      name: 'Nom',
+      category: 'Catégorie',
+      status: 'Statut',
+      borrower: 'Emprunteur',
+      borrowedAt: 'Emprunté le',
+      actions: 'Actions',
+    },
+    status: {
+      available: 'Disponible',
+      borrowed: 'Emprunté',
+    },
+    actions: {
+      borrow: 'Emprunter',
+      return: 'Rendre',
+    },
+    returnSuccess: 'Matériel rendu.',
+    returnConfirm: {
+      title: 'Rendre un matériel',
+      selected: 'Matériel à rendre',
+      hint: 'Confirmez le retour de ce matériel.',
+      confirm: 'Confirmer le retour',
+    },
+  },
+  borrow: {
+    title: 'Emprunter un matériel',
+    hint: 'Choisissez un matériel disponible dans le tableau.',
+    selected: 'Matériel sélectionné',
+    firstName: 'Prénom',
+    lastName: 'Nom',
+    submit: 'Confirmer l’emprunt',
+    success: 'Matériel emprunté.',
+  },
 };
 
-export type MessageKey = keyof typeof fr;
+type DeepStrings<T> = { [K in keyof T]: T[K] extends string ? string : DeepStrings<T[K]> };
 
-const en: Record<MessageKey, string> = {
-  subtitle: 'IT equipment loan management',
-  switchLanguage: 'Français',
-  equipmentTitle: 'Equipment',
-  colName: 'Name',
-  colCategory: 'Category',
-  colStatus: 'Status',
-  colBorrower: 'Borrower',
-  colBorrowedAt: 'Borrowed on',
-  colActions: 'Actions',
-  statusAvailable: 'Available',
-  statusBorrowed: 'Borrowed',
-  actionBorrow: 'Borrow',
-  actionReturn: 'Return',
-  loading: 'Loading equipment…',
-  empty: 'No equipment registered.',
-  loadError: 'Unable to load equipment.',
-  retry: 'Retry',
-  borrowTitle: 'Borrow equipment',
-  borrowHint: 'Select available equipment in the table.',
-  selectedEquipment: 'Selected equipment',
-  firstName: 'First name',
-  lastName: 'Last name',
-  submitBorrow: 'Confirm borrowing',
-  cancel: 'Cancel',
-  pending: 'Sending…',
-  required: 'This field is required.',
-  borrowSuccess: 'Equipment borrowed.',
-  returnSuccess: 'Equipment returned.',
-  errorValidation: 'The information entered is invalid.',
-  errorNotFound: 'This equipment no longer exists.',
-  errorConflict: 'Operation not possible: the equipment state has changed. The list has been refreshed.',
-  errorNetwork: 'The server cannot be reached.',
-  errorUnknown: 'An unexpected error occurred.',
+type Paths<T> = {
+  [K in keyof T & string]: T[K] extends string ? K : `${K}.${Paths<T[K]>}`;
+}[keyof T & string];
+
+export type MessageKey = Paths<typeof fr>;
+
+const en: DeepStrings<typeof fr> = {
+  // --- General app keys ---
+  app: {
+    subtitle: 'IT equipment loan management',
+    switchLanguage: 'Français',
+  },
+  common: {
+    cancel: 'Cancel',
+    retry: 'Retry',
+    pending: 'Sending…',
+    required: 'This field is required.',
+  },
+  errors: {
+    validation: 'The information entered is invalid.',
+    notFound: 'This equipment no longer exists.',
+    conflict: 'Operation not possible: the equipment state has changed. The list has been refreshed.',
+    network: 'The server cannot be reached.',
+    unknown: 'An unexpected error occurred.',
+  },
+
+  // --- Business keys ---
+  equipment: {
+    title: 'Equipment',
+    loading: 'Loading equipment…',
+    empty: 'No equipment registered.',
+    loadError: 'Unable to load equipment.',
+    columns: {
+      name: 'Name',
+      category: 'Category',
+      status: 'Status',
+      borrower: 'Borrower',
+      borrowedAt: 'Borrowed on',
+      actions: 'Actions',
+    },
+    status: {
+      available: 'Available',
+      borrowed: 'Borrowed',
+    },
+    actions: {
+      borrow: 'Borrow',
+      return: 'Return',
+    },
+    returnSuccess: 'Equipment returned.',
+    returnConfirm: {
+      title: 'Return equipment',
+      selected: 'Equipment to return',
+      hint: 'Confirm the return of this equipment.',
+      confirm: 'Confirm return',
+    },
+  },
+  borrow: {
+    title: 'Borrow equipment',
+    hint: 'Select available equipment in the table.',
+    selected: 'Selected equipment',
+    firstName: 'First name',
+    lastName: 'Last name',
+    submit: 'Confirm borrowing',
+    success: 'Equipment borrowed.',
+  },
 };
 
-export const messages: Record<Lang, Record<MessageKey, string>> = { fr, en };
+export const messages: Record<Lang, DeepStrings<typeof fr>> = { fr, en };
 
 export function t(lang: Lang, key: MessageKey): string {
-  return messages[lang][key];
+  let node: unknown = messages[lang];
+  for (const part of key.split('.')) {
+    node = (node as Record<string, unknown>)[part];
+  }
+  return node as string;
 }
 
 /** Maps an HTTP status from the API (0 = network failure) to a translated message key. */
 export function errorKey(status: number): MessageKey {
   switch (status) {
     case 0:
-      return 'errorNetwork';
+      return 'errors.network';
     case 400:
-      return 'errorValidation';
+      return 'errors.validation';
     case 404:
-      return 'errorNotFound';
+      return 'errors.notFound';
     case 409:
-      return 'errorConflict';
+      return 'errors.conflict';
     default:
-      return 'errorUnknown';
+      return 'errors.unknown';
   }
 }
 

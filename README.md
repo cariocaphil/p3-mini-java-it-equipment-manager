@@ -67,10 +67,10 @@ A small React + TypeScript client (Vite, no extra UI or HTTP library):
 
 - **Equipment table:** status, borrower and borrow date, with loading, empty and error (retry) states.
 - **Borrow form:** opens from an available item. Fields are required and cannot be blank. Backend validation errors are shown next to the fields.
-- **Return action:** shown on borrowed items.
+- **Return confirmation:** shown for borrowed items; the request is sent only after the user confirms. Escape cancels.
 - While a borrow or return request is pending, the action buttons are disabled, which prevents duplicate submissions.
 - After each successful operation the list is reloaded from the API. After a `404` or `409` it is reloaded as well, because the displayed state was stale.
-- **French/English switch:** the choice is remembered in the browser.
+- **French/English switch:** the choice is remembered in the browser (`LangContext` + nested keys in `i18n.ts`).
 
 ### Frontend structure
 
@@ -78,14 +78,17 @@ A small React + TypeScript client (Vite, no extra UI or HTTP library):
 frontend/src
 ├── api.ts          HTTP calls and ApiError: the frontend's service layer
 ├── types.ts        Equipment, Borrower and field-error types matching the API JSON
-├── hooks/          State and workflows: useEquipment (list), useEquipmentActions (select, borrow, return), useLang
-├── components/     Rendering only: AppHeader, StatusBanner, EquipmentTable/EquipmentRow, BorrowForm/BorrowFields
-├── i18n.ts         French/English messages
+├── LangContext.tsx UI language (remembered in the browser) and translate helper
+├── hooks/          State and workflows: useEquipment (list), useEquipmentActions (select, borrow, return)
+├── components/     Rendering only: AppHeader, StatusBanner, EquipmentTable/EquipmentRow,
+│                   BorrowForm/BorrowFields, ReturnConfirm
+├── i18n.ts         French/English messages (nested keys)
 ├── format.ts       Date formatting
+├── main.tsx        Mounts the app inside LangProvider
 └── App.tsx         Composes the hooks and components
 ```
 
-This mirrors the backend's separation: HTTP access lives in `api.ts`, state and workflows in hooks, and rendering in components, which receive data and callbacks through props.
+This mirrors the backend's separation: HTTP access lives in `api.ts`, state and workflows in hooks, and rendering in components. Language comes from `LangContext`; other data and callbacks are passed as props.
 
 ## REST API
 
@@ -236,7 +239,7 @@ cd frontend && npm test && npm run typecheck  # frontend: Vitest + TypeScript
 5. Check that the table shows the same items, including the 2 borrowed ones and their borrowers.
 6. Click **Emprunter** on an available item, enter a first and last name, then confirm.
 7. Check that the item is now *Emprunté* and shows the borrower and today's date.
-8. Click **Rendre** on that item.
+8. Click **Rendre** on that item, then confirm the return in the panel (or press Escape to cancel).
 9. Check that it is *Disponible* again.
 10. Click **English** and check that all labels switch, then switch back.
 11. Invalid requests:
