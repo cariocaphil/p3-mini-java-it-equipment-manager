@@ -98,15 +98,17 @@ export function useEquipmentActions(refresh: () => Promise<Equipment[] | null>) 
     setBanner(null);
     try {
       await returnEquipment(id);
+      // Close only after success; on error keep the panel so the user can retry.
+      setReturnCandidateId(null);
       setBanner({ kind: 'success', key: 'equipment.returnSuccess' });
       await reload();
     } catch (error) {
+      // 404/409 go through reload(), which drops the candidate if it is gone or available again.
       await handleMutationError(error);
     } finally {
       inFlight.current = false;
       setPending(false);
       setReturningId(null);
-      setReturnCandidateId(null);
     }
   }
 
